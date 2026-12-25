@@ -27,6 +27,7 @@ class StorageService {
   List<Deck> decks = [];
   Map<String, dynamic> wellness = {};
   Map<String, dynamic> screen = {};
+  Map<String, dynamic> mini = {};
   Rect? windowBounds;
   final settings = ValueNotifier(const AppSettings());
   final events = ValueNotifier<List<CalendarEvent>>([]);
@@ -83,6 +84,7 @@ class StorageService {
         ];
         wellness = data['wellness'] as Map<String, dynamic>? ?? {};
         screen = data['screen'] as Map<String, dynamic>? ?? {};
+        mini = data['mini'] as Map<String, dynamic>? ?? {};
         final w = (data['window'] as List?)?.cast<num>();
         if (w != null) {
           windowBounds = Rect.fromLTWH(
@@ -106,6 +108,7 @@ class StorageService {
         decks = [];
         wellness = {};
         screen = {};
+        mini = {};
         debugPrint('Damaged notes file set aside: $error');
       }
     } on FileSystemException catch (error) {
@@ -159,6 +162,11 @@ class StorageService {
     _schedule();
   }
 
+  void saveMini(Map<String, dynamic> value) {
+    mini = value;
+    _schedule();
+  }
+
   void saveWindow(Rect value) {
     windowBounds = value;
     _schedule();
@@ -193,6 +201,7 @@ class StorageService {
         'decks': [for (final d in decks) d.toJson()],
         'wellness': wellness,
         'screen': screen,
+        'mini': mini,
         if (window != null)
           'window': [window.left, window.top, window.width, window.height],
       });

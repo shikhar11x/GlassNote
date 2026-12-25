@@ -1,172 +1,93 @@
-# \# GlassNote
+<div align="center">
 
-# 
+# 🗒️ GlassNote
 
-# A Windows 11 desktop app for sticky notes, tasks and study tracking, with a round floating mini widget. Built with Flutter. Data stays on your PC.
+**Sticky notes, study tools and a watch-style mini widget for Windows 11**
 
-# 
+![Flutter](https://img.shields.io/badge/Flutter-3.47+-02569B?logo=flutter&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Windows%2011-0078D4)
+![Storage](https://img.shields.io/badge/Data-Local%20only-22C55E)
 
-# \## Features
+</div>
 
-# 
+## 📸 Screenshots
 
-# \- \*\*Sticky notes:\*\* paper style, colours, pin, collapse, duplicate, drag and resize
+| Dashboard | Tasks | Mini widget |
+|:---:|:---:|:---:|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Tasks](docs/screenshots/tasks.png) | ![Mini widget](docs/screenshots/mini.png) |
 
-# \- \*\*Tasks and calendar:\*\* priorities, categories, due dates, reminders, repeating tasks, exams and deadlines
+## ✨ Features
 
-# \- \*\*Study:\*\* planner, flashcards with spaced repetition, Pomodoro, stopwatch, countdown, ambient sounds
+| Area | What you get |
+|---|---|
+| 📝 **Notes** | Paper-style sticky notes with colours, pin, collapse, duplicate, drag and resize |
+| ✅ **Tasks** | Priorities, categories, due dates, reminders and repeating tasks |
+| 📅 **Calendar** | Exams, assignment deadlines and upcoming events |
+| 📚 **Study** | Study planner and flashcards with spaced repetition |
+| ⏱️ **Focus** | Pomodoro, stopwatch, countdown and ambient sounds |
+| 🔥 **Habits** | Daily streaks and weekly consistency score |
+| ❤️ **Wellness** | Eye rest, stretch, water and long sitting reminders |
+| 📊 **Screen time** | Usage by app, with productive and distracting categories |
+| ⌚ **Mini widget** | Round, always-on-top dial for time, focus, tasks, notes and screen time |
 
-# \- \*\*Wellbeing:\*\* habit streaks, break reminders, screen time by app and category
+## 🚀 Getting started
 
-# \- \*\*Dashboard:\*\* daily goals, productivity score, clock
+### Requirements
 
-# \- \*\*Mini widget:\*\* watch-style dial with time, focus, tasks, notes and screen time
+- Windows 11
+- Flutter 3.47 or later
+- Visual Studio with the **Desktop development with C++** workload
 
-# \- \*\*Windows:\*\* system tray, start with Windows, dark and light themes
+### Run from source
 
-# 
+```powershell
+git clone https://github.com/YOUR_USERNAME/glassnote.git
+cd glassnote
+flutter pub get
+flutter run -d windows
+```
 
-# \## Requirements
+### Build the app
 
-# 
+```powershell
+flutter build windows --release
+```
 
-# \- Windows 11
+The output is in `build\windows\x64\runner\Release\`. Share the **whole folder**, not only the `.exe`. Other PCs may need the Microsoft Visual C++ Redistributable.
 
-# \- Flutter 3.47 or later
+## 💡 Usage
 
-# \- Visual Studio with the \*\*Desktop development with C++\*\* workload
+- **✕** hides GlassNote to the system tray. Choose **Exit** from the tray menu to quit.
+- Use the picture-in-picture button in the header to open the mini widget.
+- Enable **Start with Windows** in Settings, from the release build.
+- Reminders and screen time work only while GlassNote is running.
 
-# 
+## 🔒 Privacy
 
-# \## Run
+Your data stays on your PC, in `%APPDATA%\GlassNote\notes.json`. Screen time records only app names and durations, never window titles or websites.
 
-# 
+To back it up, exit GlassNote and run:
 
-# ```powershell
+```powershell
+Copy-Item "$env:APPDATA\GlassNote\notes.json" "$HOME\Documents\glassnote-backup.json"
+```
 
-# flutter pub get
+## 🗂️ Project structure
 
-# flutter run -d windows
+```
+lib/
+├── core/        # theme, constants, storage and Windows services
+├── features/    # one folder per feature
+└── shared/      # reusable widgets
+```
 
-# ```
+## 🛠️ Built with
 
-# 
+Flutter, Dart, `window_manager`, `tray_manager`, `flutter_acrylic`, `screen_retriever`, `material_ui` and `ffi`.
 
-# Only one copy can run at a time. Exit GlassNote from the tray before running it again.
+## 🗺️ Roadmap
 
-# 
-
-# \## Build
-
-# 
-
-# ```powershell
-
-# flutter build windows --release
-
-# ```
-
-# 
-
-# The app is created at `build\\windows\\x64\\runner\\Release\\glassnote.exe`.
-
-# 
-
-# To share it, zip the whole `Release` folder:
-
-# 
-
-# ```powershell
-
-# Compress-Archive -Path build\\windows\\x64\\runner\\Release\\\* -DestinationPath GlassNote.zip -Force
-
-# ```
-
-# 
-
-# Another PC may need the Microsoft Visual C++ Redistributable.
-
-# 
-
-# \## Using GlassNote
-
-# 
-
-# \- \*\*✕\*\* hides the app to the tray. Use \*\*Exit\*\* in the tray menu to quit.
-
-# \- The picture-in-picture button in the header opens the mini widget.
-
-# \- Turn on \*\*Start with Windows\*\* from the release build, in Settings.
-
-# \- Reminders and screen time tracking work only while GlassNote is running.
-
-# 
-
-# \## Your data
-
-# 
-
-# Everything is saved in `%APPDATA%\\GlassNote\\notes.json`.
-
-# 
-
-# Back up (exit GlassNote first):
-
-# 
-
-# ```powershell
-
-# Copy-Item "$env:APPDATA\\GlassNote\\notes.json" "$HOME\\Documents\\glassnote-backup.json"
-
-# ```
-
-# 
-
-# Restore (exit GlassNote first):
-
-# 
-
-# ```powershell
-
-# Copy-Item "$HOME\\Documents\\glassnote-backup.json" "$env:APPDATA\\GlassNote\\notes.json" -Force
-
-# ```
-
-# 
-
-# Screen time records only app names and durations, not window titles or websites.
-
-# 
-
-# \## Project structure
-
-# 
-
-# ```
-
-# lib/
-
-# &#x20; core/        theme, constants, storage and Windows services
-
-# &#x20; features/    one folder per feature
-
-# &#x20; shared/      reusable widgets
-
-# ```
-
-# 
-
-# \## Main packages
-
-# 
-
-# `window\_manager` 0.5.2, `tray\_manager` 0.5.3, `flutter\_acrylic`, `screen\_retriever`, `material\_ui`, `ffi`
-
-# 
-
-# \## Uninstall
-
-# 
-
-# Turn off \*\*Start with Windows\*\*, exit the app, then delete the app folder. To remove your data too, delete `%APPDATA%\\GlassNote`.
-
+- [ ] Backup and restore from inside the app
+- [ ] Edit flashcards
+- [ ] Morning goals and evening review prompts
+- [ ] Windows installer

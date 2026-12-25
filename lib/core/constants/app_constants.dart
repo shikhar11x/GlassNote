@@ -2,7 +2,7 @@ import 'dart:ui';
 
 abstract final class AppConstants {
   static const appName = 'GlassNote';
-  static const windowSize = Size(900, 640);
+  static const windowSize = Size(1100, 720);
   static const minWindowSize = Size(320, 360);
   static const cornerRadius = 8.0; // matches Windows 11 window corners
   static const headerHeight = 48.0;

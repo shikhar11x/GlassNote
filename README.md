@@ -12,9 +12,11 @@
 
 ## 📸 Screenshots
 
-| Dashboard | Tasks | Mini widget |
-|:---:|:---:|:---:|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Tasks](docs/screenshots/tasks.png) | ![Mini widget](docs/screenshots/mini.png) |
+| Dashboard | Tasks |
+|:---:|:---:|
+| <img src="docs/Screenshots/dashboard.png" alt="GlassNote dashboard" width="420"> | <img src="docs/Screenshots/task.png" alt="GlassNote tasks" width="420"> |
+| Screen Time | Mini widget |
+| <img src="docs/Screenshots/screentime.png" alt="GlassNote screen time" width="420"> | <img src="docs/Screenshots/mini.png" alt="GlassNote mini widget" width="420"> |
 
 ## ✨ Features
 
@@ -41,7 +43,7 @@
 ### Run from source
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/glassnote.git
+git clone https://github.com/shikhar11x/GlassNote.git
 cd glassnote
 flutter pub get
 flutter run -d windows

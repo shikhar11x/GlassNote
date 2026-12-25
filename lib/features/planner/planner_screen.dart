@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/widgets/page_body.dart';
 import '../home/home_screen.dart' show DashCard;
 import 'study_controller.dart';
 
@@ -118,10 +119,36 @@ class PlannerScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: study,
       builder: (context, _) {
+        if (study.subjects.isEmpty) {
+          return PageBody(
+            children: [
+              DashCard(
+                width: double.infinity,
+                title: 'Plan your studies',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Add a subject to set daily targets, track '
+                      'chapters and see your week.',
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: () => _edit(context),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add subject'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }
+
         final weekday = DateTime.now().weekday;
-        final todays = study.subjects
-            .where((s) => s.weekdays.contains(weekday))
-            .toList();
+        final todays = study.subjects.where(
+          (s) => s.weekdays.contains(weekday),
+        );
         final target = todays.fold(0, (sum, s) => sum + s.targetMin);
         final studied = todays.fold(
           0,
@@ -132,19 +159,15 @@ class PlannerScreen extends StatelessWidget {
           (sum, s) => sum + s.assignments.where((a) => !a.done).length,
         );
 
-        return ListView(
-          padding: const EdgeInsets.all(12),
+        return PageBody(
           children: [
             DashCard(
               width: double.infinity,
               title: 'Today',
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '$studied of $target min, '
-                    '$pending assignments pending',
-                  ),
+                  SettingRow('Studied', Text('$studied of $target min')),
+                  SettingRow('Pending assignments', Text('$pending')),
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: target == 0 ? 0 : studied / target,
@@ -154,58 +177,62 @@ class PlannerScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
             DashCard(
               width: double.infinity,
               title: 'Weekly schedule',
               child: Column(
                 children: [
-                  for (var d = 1; d <= 7; d++)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: 44,
-                            child: Text(
-                              _week[d - 1],
-                              style: TextStyle(
-                                fontWeight: d == weekday
-                                    ? FontWeight.bold
-                                    : null,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              study.subjects
-                                  .where((s) => s.weekdays.contains(d))
-                                  .map((s) => s.name)
-                                  .join(', '),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  for (var d = 1; d <= 7; d++) _day(context, d, d == weekday),
                 ],
               ),
             ),
             for (final s in study.subjects)
-              Padding(
-                key: ValueKey(s.id),
-                padding: const EdgeInsets.only(top: 12),
-                child: _subject(context, s),
+              KeyedSubtree(key: ValueKey(s.id), child: _subject(context, s)),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                onPressed: () => _edit(context),
+                icon: const Icon(Icons.add),
+                label: const Text('Add subject'),
               ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: () => _edit(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Add subject'),
             ),
           ],
         );
       },
+    );
+  }
+
+  Widget _day(BuildContext context, int day, bool isToday) {
+    final cs = Theme.of(context).colorScheme;
+    final names = study.subjects
+        .where((s) => s.weekdays.contains(day))
+        .map((s) => s.name);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: isToday ? cs.primary.withValues(alpha: 0.14) : null,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 48,
+            child: Text(
+              _week[day - 1],
+              style: TextStyle(color: isToday ? cs.primary : null),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              names.isEmpty ? 'Rest day' : names.join(', '),
+              style: TextStyle(
+                color: names.isEmpty ? cs.onSurfaceVariant : null,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

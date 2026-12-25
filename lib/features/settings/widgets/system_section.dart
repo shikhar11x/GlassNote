@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/widgets/page_body.dart';
 import '../../../core/services/startup_service.dart';
-import '../../../core/services/window_service.dart';
 
 class SystemSection extends StatefulWidget {
   const SystemSection({super.key});
@@ -34,19 +34,8 @@ class _SystemSectionState extends State<SystemSection> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        SwitchListTile(
-          title: const Text('Start with Windows'),
-          value: _startup,
-          onChanged: _toggle,
-        ),
-        TextButton(
-          onPressed: WindowService.exit,
-          child: const Text('Exit GlassNote'),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => SettingRow(
+    'Start with Windows',
+    Switch(value: _startup, onChanged: _toggle),
+  );
 }

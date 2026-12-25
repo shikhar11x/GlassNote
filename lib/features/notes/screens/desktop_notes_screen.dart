@@ -7,8 +7,8 @@ import '../../../core/services/window_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/custom_icon_button.dart';
 import '../../../shared/widgets/glass_container.dart';
-import '../../../shared/widgets/nav_tabs.dart';
-import '../../../shared/widgets/page_frame.dart';
+import '../../../shared/widgets/app_shell.dart';
+import '../../mini/mini_view.dart';
 import '../../calendar/calendar_screen.dart';
 import '../../clock/clock_screen.dart';
 import '../../focus/focus_screen.dart';
@@ -153,63 +153,64 @@ class _DesktopNotesScreenState extends State<DesktopNotesScreen> {
       );
   }
 
+  void _open(int page) => setState(() {
+    _showSettings = page == -1;
+    if (page != -1) _page = page;
+  });
+
+  Widget _pageBody() {
+    final s = widget.storage;
+    if (_showSettings) return SettingsPanel(settings: s.settings);
+    return switch (_page) {
+      0 => _buildCanvas(),
+      1 => ClockScreen(settings: s.settings),
+      2 => TasksScreen(tasks: _tasks, events: s.events),
+      3 => TimerScreen(timer: _timer),
+      4 => FocusScreen(pomodoro: _pomodoro),
+      5 => CalendarScreen(events: s.events, tasks: _tasks),
+      7 => HabitsScreen(controller: _habits),
+      8 => PlannerScreen(study: _study),
+      9 => CardsScreen(controller: _cards),
+      10 => WellnessScreen(controller: _wellness),
+      12 => ScreenTimeScreen(controller: _screenTime),
+      _ => HomeScreen(
+        goals: _goals,
+        tasks: _tasks,
+        timer: _timer,
+        events: s.events,
+        settings: s.settings,
+        onOpen: _open,
+      ),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
-    final s = widget.storage;
     return Scaffold(
-      body: GlassContainer(
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, box) => Row(
+      body: ValueListenableBuilder(
+        valueListenable: WindowService.mini,
+        builder: (context, mini, _) => mini
+            ? MiniView(
+                notes: _notes,
+                tasks: _tasks,
+                pomodoro: _pomodoro,
+                screenTime: _screenTime,
+                settings: widget.storage.settings,
+              )
+            : GlassContainer(
+                child: Column(
                   children: [
-                    NavTabs(
-                      index: _showSettings ? -1 : _page,
-                      wide: box.maxWidth >= 700,
-                      onChanged: (v) => setState(() {
-                        _page = v;
-                        _showSettings = false;
-                      }),
-                    ),
+                    _buildHeader(),
                     Expanded(
-                      child: PageFrame(
+                      child: AppShell(
                         page: _showSettings ? -1 : _page,
-                        child: _showSettings
-                            ? SettingsPanel(settings: s.settings)
-                            : switch (_page) {
-                                0 => _buildCanvas(),
-                                1 => ClockScreen(settings: s.settings),
-                                2 => TasksScreen(tasks: _tasks),
-                                3 => TimerScreen(timer: _timer),
-                                4 => FocusScreen(pomodoro: _pomodoro),
-                                5 => CalendarScreen(
-                                  events: s.events,
-                                  tasks: _tasks,
-                                ),
-                                7 => HabitsScreen(controller: _habits),
-                                8 => PlannerScreen(study: _study),
-                                9 => CardsScreen(controller: _cards),
-                                10 => WellnessScreen(controller: _wellness),
-                                12 => ScreenTimeScreen(controller: _screenTime),
-                                _ => HomeScreen(
-                                  goals: _goals,
-                                  tasks: _tasks,
-                                  timer: _timer,
-                                  events: s.events,
-                                  settings: s.settings,
-                                  onOpen: (v) => setState(() => _page = v),
-                                ),
-                              },
+                        onOpen: _open,
+                        child: _pageBody(),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -265,6 +266,7 @@ class _DesktopNotesScreenState extends State<DesktopNotesScreen> {
   }
 
   Widget _buildHeader() {
+    final mini = WindowService.mini.value;
     return SizedBox(
       height: AppConstants.headerHeight,
       child: Row(
@@ -295,10 +297,7 @@ class _DesktopNotesScreenState extends State<DesktopNotesScreen> {
             tooltip: 'Add note',
             onPressed: () {
               final s = widget.storage.settings.value;
-              setState(() {
-                _showSettings = false;
-                _page = 0;
-              });
+              _open(0);
               _notes.add(
                 color: s.noteColor,
                 width: s.noteWidth,
@@ -306,11 +305,17 @@ class _DesktopNotesScreenState extends State<DesktopNotesScreen> {
               );
             },
           ),
+          if (!mini)
+            CustomIconButton(
+              icon: Icons.settings_outlined,
+              tooltip: 'Settings',
+              active: _showSettings,
+              onPressed: () => _open(_showSettings ? _page : -1),
+            ),
           CustomIconButton(
-            icon: Icons.settings_outlined,
-            tooltip: 'Settings',
-            active: _showSettings,
-            onPressed: () => setState(() => _showSettings = !_showSettings),
+            icon: mini ? Icons.open_in_full : Icons.picture_in_picture_alt,
+            tooltip: mini ? 'Open dashboard' : 'Mini widget',
+            onPressed: WindowService.toggleMini,
           ),
           const CustomIconButton(
             icon: Icons.remove,

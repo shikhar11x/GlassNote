@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../home/home_screen.dart' show DashCard;
 import 'screen_time_controller.dart';
 
@@ -11,11 +10,12 @@ String _time(int seconds) {
   return hours > 0 ? '${hours}h ${minutes}m' : '${minutes}m';
 }
 
-const _colors = {
-  AppKind.productive: AppColors.green,
-  AppKind.neutral: Colors.blueGrey,
-  AppKind.distracting: AppColors.orange,
+const kindColors = {
+  AppKind.productive: Color(0xFF22C55E),
+  AppKind.neutral: Color(0xFF64748B),
+  AppKind.distracting: Color(0xFFEF4444),
 };
+const _colors = kindColors;
 
 class ScreenTimeScreen extends StatefulWidget {
   const ScreenTimeScreen({super.key, required this.controller});
@@ -116,38 +116,63 @@ class _ScreenTimeScreenState extends State<ScreenTimeScreen> {
   Widget _chart(List<DateTime> days) {
     final c = widget.controller;
     final top = days.fold(1, (m, d) => max(m, c.total(d)));
-    return SizedBox(
-      height: 140,
-      child: Row(
-        children: [
-          for (final day in days)
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    Widget bar(DateTime day) {
+      final totals = {for (final k in AppKind.values) k: 0};
+      c.usage(day).forEach((app, s) {
+        totals[c.kind(app)] = totals[c.kind(app)]! + s;
+      });
+      return Tooltip(
+        message: [
+          'Total ${_time(c.total(day))}',
+          for (final e in totals.entries) '${e.key.name} ${_time(e.value)}',
+        ].join('\n'),
+        child: Column(
+          children: [
             Expanded(
-              child: Tooltip(
-                message: _time(c.total(day)),
-                child: Column(
+              child: LayoutBuilder(
+                builder: (context, box) => Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: FractionallySizedBox(
-                          heightFactor: c.total(day) / top,
-                          child: Container(
-                            width: 20,
-                            decoration: BoxDecoration(
-                              color: AppColors.green,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                        ),
+                    for (final kind in AppKind.values.reversed)
+                      Container(
+                        width: 22,
+                        height: box.maxHeight * totals[kind]! / top,
+                        color: kindColors[kind],
                       ),
-                    ),
-                    Text('${day.day}', style: const TextStyle(fontSize: 11)),
                   ],
                 ),
               ),
             ),
-        ],
-      ),
+            Text(names[day.weekday - 1], style: const TextStyle(fontSize: 11)),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 160,
+          child: Row(children: [for (final d in days) Expanded(child: bar(d))]),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 14,
+          children: [
+            for (final kind in AppKind.values)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.circle, size: 10, color: kindColors[kind]),
+                  const SizedBox(width: 5),
+                  Text(kind.name, style: const TextStyle(fontSize: 12)),
+                ],
+              ),
+          ],
+        ),
+      ],
     );
   }
 

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
-  static const navy = Color(0xFF0E0F13);
+  static const navy = Color(0xFF1B1B1B);
   static const purple = Color(0xFF8B5CF6);
   static const blue = Color(0xFF4F7DFF);
   static const cyan = Color(0xFF67E8F9);
@@ -15,13 +15,29 @@ abstract final class AppTheme {
   static ThemeData of(bool dark) {
     final cs =
         ColorScheme.fromSeed(
-          seedColor: AppColors.green,
+          seedColor: const Color(0xFFF2C14E),
           brightness: dark ? Brightness.dark : Brightness.light,
         ).copyWith(
-          primary: dark ? AppColors.green : const Color(0xFF0F7B4C),
-          secondary: AppColors.orange,
-          surface: dark ? AppColors.navy : const Color(0xFFF5F6F9),
-          surfaceContainerHigh: dark ? const Color(0xFF1A1C22) : Colors.white,
+          primary: dark ? const Color(0xFFF2C14E) : const Color(0xFF7A5700),
+          onPrimary: dark ? Colors.black : Colors.white,
+          onSurface: dark ? const Color(0xFFF2F2F2) : const Color(0xFF1C1C1C),
+          secondaryContainer: dark
+              ? const Color(0xFF4A4A4A)
+              : const Color(0xFFE2E2E2),
+          onSecondaryContainer: dark
+              ? const Color(0xFFF2F2F2)
+              : const Color(0xFF1C1C1C),
+          surface: dark ? AppColors.navy : const Color(0xFFEDEDED),
+          surfaceContainer: dark ? const Color(0xFF262626) : Colors.white,
+          surfaceContainerHigh: dark
+              ? const Color(0xFF2E2E2E)
+              : const Color(0xFFF7F7F7),
+          onSurfaceVariant: dark
+              ? const Color(0xFFA3A3A3)
+              : const Color(0xFF606060),
+          outlineVariant: dark
+              ? const Color(0xFF3D3D3D)
+              : const Color(0xFFDDDDDD),
         );
     final soft = cs.onSurface.withValues(alpha: 0.06);
     final line = cs.onSurface.withValues(alpha: 0.10);
@@ -54,10 +70,7 @@ abstract final class AppTheme {
         selectedColor: cs.primary.withValues(alpha: 0.22),
         showCheckmark: false,
       ),
-      listTileTheme: ListTileThemeData(
-        shape: round(14),
-        tileColor: cs.onSurface.withValues(alpha: 0.04),
-      ),
+      listTileTheme: ListTileThemeData(shape: round(14)),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: soft,

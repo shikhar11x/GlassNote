@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/page_body.dart';
+import '../home/home_screen.dart' show DashCard;
 import '../notes/widgets/paper.dart';
 import '../settings/models/app_settings.dart';
 
@@ -67,39 +69,57 @@ class _ClockScreenState extends State<ClockScreen> {
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
       valueListenable: widget.settings,
-      builder: (context, s, _) => Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              _clock(s),
-              const SizedBox(height: 28),
-              SegmentedButton<int>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: 0, label: Text('Simple')),
-                  ButtonSegment(value: 1, label: Text('Neon')),
-                  ButtonSegment(value: 2, label: Text('Paper')),
-                ],
-                selected: {s.clockStyle},
-                onSelectionChanged: (v) =>
-                    widget.settings.value = s.copyWith(clockStyle: v.first),
+      builder: (context, s, _) => PageBody(
+        children: [
+          SizedBox(
+            height: 210,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(20),
               ),
-              SwitchListTile(
-                title: const Text('24-hour time'),
-                value: s.clock24h,
-                onChanged: (v) =>
-                    widget.settings.value = s.copyWith(clock24h: v),
-              ),
-              SwitchListTile(
-                title: const Text('Show seconds'),
-                value: s.clockSeconds,
-                onChanged: (v) =>
-                    widget.settings.value = s.copyWith(clockSeconds: v),
-              ),
-            ],
+              child: Center(child: _clock(s)),
+            ),
           ),
-        ),
+          DashCard(
+            width: double.infinity,
+            title: 'Display',
+            child: Column(
+              children: [
+                SettingRow(
+                  'Style',
+                  SegmentedButton<int>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: 0, label: Text('Simple')),
+                      ButtonSegment(value: 1, label: Text('Neon')),
+                      ButtonSegment(value: 2, label: Text('Paper')),
+                    ],
+                    selected: {s.clockStyle},
+                    onSelectionChanged: (v) =>
+                        widget.settings.value = s.copyWith(clockStyle: v.first),
+                  ),
+                ),
+                SettingRow(
+                  '24-hour time',
+                  Switch(
+                    value: s.clock24h,
+                    onChanged: (v) =>
+                        widget.settings.value = s.copyWith(clock24h: v),
+                  ),
+                ),
+                SettingRow(
+                  'Show seconds',
+                  Switch(
+                    value: s.clockSeconds,
+                    onChanged: (v) =>
+                        widget.settings.value = s.copyWith(clockSeconds: v),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
